@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM API LAB — By Divyesh Bambhaniya</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">LAB</div>
+        <div>
+          <h1>LLM API LAB</h1>
+          <p class="brand-sub">BY DIVYESH BAMBHANIYA</p>
+        </div>
+      </div>
+
+      <div class="status-card" id="health-status-card">
+        <div class="status-row">
+          <span class="status-dot" id="health-dot"></span>
+          <span id="health-provider">Checking backend...</span>
+        </div>
+        <div class="status-meta" id="health-model">Model: —</div>
+        <div class="status-meta" id="health-key">API Key: —</div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard Sections">
+        <button class="nav-btn active" data-section="chat-playground">1. Chat Playground</button>
+        <button class="nav-btn" data-section="streaming-demo">2. Streaming Demo</button>
+        <button class="nav-btn" data-section="structured-json">3. Structured JSON Demo</button>
+        <button class="nav-btn" data-section="error-simulator">4. API Error Simulator</button>
+        <button class="nav-btn" data-section="usage-dashboard">5. Token &amp; Cost Dashboard</button>
+        <button class="nav-btn" data-section="api-docs">6. API Documentation</button>
+        <button class="nav-btn" data-section="project-info">7. Project Information</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="swagger-link">Open Swagger UI (/docs)</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. Chat Playground -->
+      <section id="chat-playground" class="panel active">
+        <header class="panel-header">
+          <h2>Chat Playground</h2>
+          <p>Module 1 &amp; 2: Safe API calls, isolated system instructions, and multi-turn history.</p>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <label class="field-label" for="chat-preset">System Prompt Preset</label>
+            <select id="chat-preset" class="input">
+              <option value="technical_mentor">Technical Mentor</option>
+              <option value="bullet_summarizer">Bullet Summarizer (3 bullets)</option>
+              <option value="socratic_tutor">Socratic Tutor</option>
+              <option value="strict_json_analyst">Strict JSON Analyst</option>
+            </select>
+
+            <label class="field-label" for="chat-system">System Instructions (Isolated from User)</label>
+            <textarea id="chat-system" class="input textarea" rows="3"></textarea>
+
+            <div class="inline-fields">
+              <div>
+                <label class="field-label" for="chat-temp">Temperature (<span id="chat-temp-val">0.7</span>)</label>
+                <input id="chat-temp" type="range" min="0" max="2" step="0.1" value="0.7" />
+              </div>
+              <div>
+                <label class="field-label" for="chat-max-tokens">Max Tokens</label>
+                <input id="chat-max-tokens" class="input" type="number" min="16" max="4096" value="512" />
+              </div>
+            </div>
+
+            <label class="field-label" for="chat-input">User Message</label>
+            <textarea id="chat-input" class="input textarea" rows="3" placeholder="Ask about API security, retries, or anything..."></textarea>
+
+            <div class="btn-row">
+              <button id="chat-send-btn" class="btn primary">Send Message</button>
+              <button id="chat-clear-btn" class="btn secondary">Clear History</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Conversation Transcript</h3>
+              <span class="badge" id="chat-turns-badge">0 turns</span>
+            </div>
+            <div id="chat-history-box" class="transcript-box">
+              <p class="muted">No messages yet. Send a message to start a multi-turn conversation.</p>
+            </div>
+            <div id="chat-meta-box" class="meta-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Streaming Demo -->
+      <section id="streaming-demo" class="panel">
+        <header class="panel-header">
+          <h2>Streaming Demo (SSE)</h2>
+          <p>Module 3: Real-time incremental Server-Sent Events with cancellation support.</p>
+        </header>
+
+        <div class="card">
+          <label class="field-label" for="stream-input">Prompt to Stream</label>
+          <textarea id="stream-input" class="input textarea" rows="3" placeholder="Explain how Server-Sent Events stream LLM tokens incrementally..."></textarea>
+          <div class="btn-row">
+            <button id="stream-start-btn" class="btn primary">Start Streaming</button>
+            <button id="stream-cancel-btn" class="btn danger" disabled>Cancel Generation</button>
+            <span id="stream-indicator" class="stream-indicator hidden">Streaming...</span>
+          </div>
+          <div class="output-box" id="stream-output">Streamed tokens will appear here in real time...</div>
+          <div id="stream-meta" class="meta-strip"></div>
+        </div>
+      </section>
+
+      <!-- 3. Structured JSON Demo -->
+      <section id="structured-json" class="panel">
+        <header class="panel-header">
+          <h2>Structured JSON Demo</h2>
+          <p>Module 4: Schema-enforced JSON output validated with Pydantic.</p>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <label class="field-label" for="json-input">Analysis Prompt</label>
+            <textarea id="json-input" class="input textarea" rows="4" placeholder="Analyze the risks of deploying an LLM without rate-limit retries or schema validation."></textarea>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="json-simulate-malformed" />
+              <span>Simulate malformed JSON (tests Pydantic rejection)</span>
+            </label>
+
+            <button id="json-run-btn" class="btn primary">Generate &amp; Validate JSON</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Validated Output</h3>
+              <span class="badge" id="json-status-badge">Waiting</span>
+            </div>
+            <pre id="json-output" class="code-box">Run a request to inspect validated JSON output.</pre>
+            <div id="json-meta" class="meta-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. API Error Simulator -->
+      <section id="error-simulator" class="panel">
+        <header class="panel-header">
+          <h2>API Error Simulator</h2>
+          <p>Module 5: Controlled mock failures (never touches real credentials or consumes credits).</p>
+        </header>
+
+        <div class="card">
+          <div class="error-buttons">
+            <button class="btn secondary err-btn" data-err="invalid_credentials">401 Invalid Credentials</button>
+            <button class="btn secondary err-btn" data-err="insufficient_credits">402 Insufficient Credits</button>
+            <button class="btn secondary err-btn" data-err="rate_limit">429 Rate Limit (Retry-After)</button>
+            <button class="btn secondary err-btn" data-err="timeout">504 Request Timeout</button>
+            <button class="btn secondary err-btn" data-err="network_failure">503 Network Failure</button>
+            <button class="btn secondary err-btn" data-err="invalid_request">400 Invalid Request</button>
+            <button class="btn secondary err-btn" data-err="context_length">413 Context Length</button>
+            <button class="btn secondary err-btn" data-err="provider_error">502 Provider 5xx Error</button>
+            <button class="btn secondary err-btn" data-err="malformed_json">422 Malformed JSON</button>
+          </div>
+          <pre id="error-output" class="code-box">Click any scenario above to inspect the sanitized error payload and HTTP status.</pre>
+        </div>
+      </section>
+
+      <!-- 5. Token & Cost Dashboard -->
+      <section id="usage-dashboard" class="panel">
+        <header class="panel-header">
+          <h2>Token &amp; Cost Dashboard</h2>
+          <p>Module 6: Live session tracking. Estimated cost is not a final billing amount.</p>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Requests</div>
+            <div class="kpi-value" id="kpi-requests">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Tokens</div>
+            <div class="kpi-value" id="kpi-tokens">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Estimated Cost (USD)</div>
+            <div class="kpi-value" id="kpi-cost">Not configured</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Recent Requests</h3>
+            <button id="usage-refresh-btn" class="btn secondary">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Endpoint</th>
+                  <th>Model</th>
+                  <th>Source</th>
+                  <th>In / Out / Total</th>
+                  <th>Est. Cost</th>
+                  <th>Duration</th>
+                </tr>
+              </thead>
+              <tbody id="usage-table-body">
+                <tr><td colspan="7" class="muted">No requests recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="disclaimer" id="usage-disclaimer">Estimated cost is not a final billing amount.</p>
+        </div>
+      </section>
+
+      <!-- 6. API Documentation -->
+      <section id="api-docs" class="panel">
+        <header class="panel-header">
+          <h2>API Documentation</h2>
+          <p>Backend endpoints exposed by FastAPI. Interactive schema available at <a href="/docs" target="_blank" rel="noopener noreferrer">/docs</a>.</p>
+        </header>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Endpoint</th>
+                  <th>Module</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>GET</code></td><td><code>/health</code></td><td>Module 1</td><td>Sanitized service health &amp; provider status</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/v1/models</code></td><td>Module 1 &amp; 2</td><td>Active model, limits, and system prompt presets</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/v1/chat</code></td><td>Module 1 &amp; 2</td><td>Safe, validated chat completion with retries</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/v1/chat/stream</code></td><td>Module 3</td><td>Server-Sent Events incremental token streaming</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/v1/chat/json</code></td><td>Module 4</td><td>Pydantic-validated structured JSON completion</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/v1/demo/error</code></td><td>Module 5</td><td>Controlled mock error simulator</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/v1/usage</code></td><td>Module 6</td><td>Recent per-request token &amp; cost records</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/v1/usage/summary</code></td><td>Module 6</td><td>Aggregated session token &amp; cost summary</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Project Information -->
+      <section id="project-info" class="panel">
+        <header class="panel-header">
+          <h2>Project Information</h2>
+          <p>HackIndia Hackathon Demo — Production-oriented LLM API integration showcase.</p>
+        </header>
+
+        <div class="card">
+          <h3>LLM API LAB — By Divyesh Bambhaniya</h3>
+          <p class="info-text">
+            GitHub: <code>https://github.com/dhundhwana-arch/llm-api-lab</code>
+          </p>
+          <p class="info-text">
+            Built with Python 3.11+, FastAPI, Pydantic, HTTPX, Server-Sent Events (SSE), and Pytest.
+            Uses a provider-independent adapter layer supporting any OpenAI-compatible endpoint plus a
+            zero-cost Mock provider for safe offline and hackathon demonstrations.
+          </p>
+          <ul class="module-list">
+            <li><strong>Module 1:</strong> Safe model calls via environment variables, timeouts, and adapter isolation.</li>
+            <li><strong>Module 2:</strong> Message engineering separating system instructions from user-controlled history.</li>
+            <li><strong>Module 3:</strong> Real-time incremental SSE streaming with browser cancellation.</li>
+            <li><strong>Module 4:</strong> Structured JSON output with Pydantic validation and safe fallback parsing.</li>
+            <li><strong>Module 5:</strong> Error taxonomy, bounded exponential backoff, Retry-After support, and secret redaction.</li>
+            <li><strong>Module 6:</strong> Honest token tracking and configurable per-model cost estimation.</li>
+            <li><strong>Module 7:</strong> Complete documentation, automated tests, Dockerfile, and demo walkthrough.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
